@@ -1,0 +1,141 @@
+package gui;
+
+import logica.LogListener;
+import logica.LogisticaManager;
+
+import javax.swing.*;
+import javax.swing.border.TitledBorder;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class VentanaPrincipal extends JFrame implements ActionListener, LogListener {
+    public static final Color FONDO = new Color(0x333333);
+    public static final Color PANEL = new Color(0x444444);
+    public static final Color BORDE = new Color(0x555555);
+    public static final Color BOTON = new Color(0xE0E0E0);
+    public static final Color BARRA = new Color(0xBDBDBD);
+    public static final Color TEXTO = Color.WHITE;
+
+    private LogisticaManager manager;
+    private JButton btnIniciar, btnPausar, btnReanudar, btnDetener;
+    private PanelZona panelRecepcion, panelAlmacen;
+    private JTextArea txtLog;
+    private Timer timer;
+
+    public VentanaPrincipal() {
+        manager = new LogisticaManager(this);
+
+        setTitle("Sistema de Paquetería");
+        setSize(1200, 800);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(10, 10));
+        getContentPane().setBackground(FONDO);
+
+        JLabel lblTitulo = new JLabel("SISTEMA DE PAQUETERÍA", SwingConstants.CENTER);
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 24));
+        lblTitulo.setForeground(TEXTO);
+        btnIniciar = crearBoton("INICIAR");
+        btnPausar = crearBoton("PAUSAR");
+        btnReanudar = crearBoton("REANUDAR");
+        btnDetener = crearBoton("DETENER");
+        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
+        panelBotones.setBackground(FONDO);
+        panelBotones.add(btnIniciar);
+        panelBotones.add(btnPausar);
+        panelBotones.add(btnReanudar);
+        panelBotones.add(btnDetener);
+        JPanel panelArriba = new JPanel(new BorderLayout());
+        panelArriba.setBackground(FONDO);
+        panelArriba.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
+        panelArriba.add(lblTitulo, BorderLayout.NORTH);
+        panelArriba.add(panelBotones, BorderLayout.CENTER);
+        add(panelArriba, BorderLayout.NORTH);
+
+        panelRecepcion = new PanelZona("RECEPCIÓN");
+        panelAlmacen = new PanelZona("ALMACÉN");
+        JPanel panelZonas = new JPanel(new GridLayout(1, 0, 10, 10));
+        panelZonas.setBackground(FONDO);
+        panelZonas.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+        panelZonas.add(panelRecepcion);
+        panelZonas.add(panelAlmacen);
+        add(panelZonas, BorderLayout.CENTER);
+
+        txtLog = new JTextArea(10, 0);
+        txtLog.setEditable(false);
+        txtLog.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        txtLog.setBackground(PANEL);
+        txtLog.setForeground(TEXTO);
+        JScrollPane scrollLog = new JScrollPane(txtLog);
+        TitledBorder bordeLog = BorderFactory.createTitledBorder(BorderFactory.createLineBorder(BORDE), "REGISTRO DEL SISTEMA");
+        bordeLog.setTitleColor(TEXTO);
+        bordeLog.setTitleFont(new Font("SansSerif", Font.BOLD, 14));
+        scrollLog.setBorder(bordeLog);
+        scrollLog.setBackground(FONDO);
+        JPanel panelAbajo = new JPanel(new BorderLayout());
+        panelAbajo.setBackground(FONDO);
+        panelAbajo.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
+        panelAbajo.add(scrollLog, BorderLayout.CENTER);
+        add(panelAbajo, BorderLayout.SOUTH);
+
+        actualizarBotones(false, false);
+        refrescar();
+
+        timer = new Timer(300, this);
+        timer.start();
+    }
+
+    private JButton crearBoton(String texto) {
+        JButton boton = new JButton(texto);
+        boton.setFont(new Font("SansSerif", Font.BOLD, 14));
+        boton.setBackground(BOTON);
+        boton.setForeground(Color.BLACK);
+        boton.setFocusPainted(false);
+        boton.addActionListener(this);
+        return boton;
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        Object origen = e.getSource();
+        if (origen == timer) {
+            refrescar();
+        } else if (origen == btnIniciar) {
+            manager.iniciar();
+            actualizarBotones(true, false);
+        } else if (origen == btnPausar) {
+            manager.pausar();
+            actualizarBotones(true, true);
+        } else if (origen == btnReanudar) {
+            manager.reanudar();
+            actualizarBotones(true, false);
+        } else if (origen == btnDetener) {
+            manager.detener();
+            actualizarBotones(false, false);
+        }
+    }
+
+    private void actualizarBotones(boolean corriendo, boolean pausado) {
+        btnIniciar.setEnabled(!corriendo);
+        btnPausar.setEnabled(corriendo && !pausado);
+        btnReanudar.setEnabled(corriendo && pausado);
+        btnDetener.setEnabled(corriendo);
+    }
+
+    private void refrescar() {
+        panelRecepcion.actualizar(manager.getReceptionList());
+        panelAlmacen.actualizar(manager.getStoredList());
+    }
+
+    @Override
+    public void registrar(final String mensaje) {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                txtLog.append(mensaje + "\n");
+                txtLog.setCaretPosition(txtLog.getDocument().getLength());
+            }
+        });
+    }
+}
