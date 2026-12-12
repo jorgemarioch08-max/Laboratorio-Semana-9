@@ -42,7 +42,8 @@ public class ZoneList {
     public synchronized String listado() {
         String txt  = "";
         for (int i = 0; i < paquetes.size(); i++) {
-            txt+=paquetes.obtener(i) +" (" + paquetes.obtener(i).getPriority() + ")\n";
+            Paquete p = paquetes.obtener(i);
+            txt+=p + " (" + p.getPriority() + (p.getRuta() > 0 ? ", R" + p.getRuta() : "") + ")\n";
         }
         return txt;
     }

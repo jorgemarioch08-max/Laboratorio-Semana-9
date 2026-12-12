@@ -31,6 +31,11 @@ public class Paquete {
         return true;
     }
 
+    //Setters
+    public void setRuta(int ruta) {
+        this.ruta = ruta;
+    }
+
     //Getters
     public String getCode() {
         return code;

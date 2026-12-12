@@ -1,5 +1,6 @@
 package gui;
 
+import logica.ClassifierThread;
 import logica.LogListener;
 import logica.LogisticaManager;
 
@@ -19,7 +20,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
 
     private LogisticaManager manager;
     private JButton btnIniciar, btnPausar, btnReanudar, btnDetener;
-    private PanelZona panelRecepcion, panelAlmacen;
+    private PanelZona panelRecepcion, panelAlmacen, panelClasificacion;
     private JTextArea txtLog;
     private Timer timer;
 
@@ -55,11 +56,13 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
 
         panelRecepcion = new PanelZona("RECEPCIÓN");
         panelAlmacen = new PanelZona("ALMACÉN");
+        panelClasificacion = new PanelZona("CLASIFICACIÓN");
         JPanel panelZonas = new JPanel(new GridLayout(1, 0, 10, 10));
         panelZonas.setBackground(FONDO);
         panelZonas.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
         panelZonas.add(panelRecepcion);
         panelZonas.add(panelAlmacen);
+        panelZonas.add(panelClasificacion);
         add(panelZonas, BorderLayout.CENTER);
 
         txtLog = new JTextArea(10, 0);
@@ -126,6 +129,19 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
     private void refrescar() {
         panelRecepcion.actualizar(manager.getReceptionList());
         panelAlmacen.actualizar(manager.getStoredList());
+        panelClasificacion.actualizar(manager.getClassificationList(), clasificando());
+    }
+
+    private String clasificando() {
+        String txt = "";
+        ClassifierThread[] clasificadores = manager.getClasificadores();
+        for (int i = 0; i < LogisticaManager.CLASIFICADORES; i++) {
+            String actual = "libre";
+            if (clasificadores != null && clasificadores[i].getActual() != null)
+                actual = clasificadores[i].getActual().toString();
+            txt+="Clasificador " + (i+1) + " → " + actual + "\n";
+        }
+        return txt;
     }
 
     @Override

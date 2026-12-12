@@ -17,8 +17,8 @@ public class StorageThread extends Thread {
                 Paquete p = manager.getReceptionList().take();
                 manager.getControl().sleep(800);
                 p.setStatus(PaqueteStatus.ALMACENADO);
-                manager.getStoredList().put(p);
                 manager.log(p + " almacenado");
+                manager.getStoredList().put(p);
             } catch (InterruptedException e) {
                 break;
             }

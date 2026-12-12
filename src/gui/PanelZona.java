@@ -43,4 +43,9 @@ public class PanelZona extends JPanel {
         barra.setString(size + " / " + zona.getCapacidad() + " paquetes");
         txtPaquetes.setText(zona.listado());
     }
+
+    public void actualizar(ZoneList zona, String trabajando) {
+        actualizar(zona);
+        txtPaquetes.setText(trabajando + "\n" + zona.listado());
+    }
 }
