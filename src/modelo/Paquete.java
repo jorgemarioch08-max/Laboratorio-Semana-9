@@ -10,6 +10,7 @@ public class Paquete {
     private PaqueteStatus status;
     private int ruta;
     private int attempts;
+    private long creado;
 
     public Paquete(String code, String client, String address, String city, double weight, Priority priority) {
         this.code = code;
@@ -21,6 +22,7 @@ public class Paquete {
         status = PaqueteStatus.RECIBIDO;
         ruta = 0;
         attempts = 0;
+        creado = System.currentTimeMillis();
     }
 
     public boolean setStatus(PaqueteStatus nuevo) {
@@ -64,6 +66,9 @@ public class Paquete {
     }
     public int getRuta() {
         return ruta;
+    }
+    public long getCreado() {
+        return creado;
     }
     public int getAttempts() {
         return attempts;

@@ -20,7 +20,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
     public static final Color TEXTO = Color.WHITE;
 
     private LogisticaManager manager;
-    private JButton btnIniciar, btnPausar, btnReanudar, btnDetener;
+    private JButton btnIniciar, btnPausar, btnReanudar, btnDetener, btnReiniciar, btnEstadisticas;
     private PanelZona panelRecepcion, panelAlmacen, panelClasificacion, panelEmpaquetado;
     private PanelExpedicion panelExpedicion;
     private PanelReparto panelReparto;
@@ -44,12 +44,16 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
         btnPausar = crearBoton("PAUSAR");
         btnReanudar = crearBoton("REANUDAR");
         btnDetener = crearBoton("DETENER");
+        btnReiniciar = crearBoton("REINICIAR");
+        btnEstadisticas = crearBoton("ESTADÍSTICAS");
         JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
         panelBotones.setBackground(FONDO);
         panelBotones.add(btnIniciar);
         panelBotones.add(btnPausar);
         panelBotones.add(btnReanudar);
         panelBotones.add(btnDetener);
+        panelBotones.add(btnReiniciar);
+        panelBotones.add(btnEstadisticas);
         JPanel panelArriba = new JPanel(new BorderLayout());
         panelArriba.setBackground(FONDO);
         panelArriba.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
@@ -139,7 +143,23 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
         } else if (origen == btnDetener) {
             manager.detener();
             actualizarBotones(false, false);
+        } else if (origen == btnReiniciar) {
+            txtLog.setText("");
+            manager.reiniciar();
+            actualizarBotones(true, false);
+        } else if (origen == btnEstadisticas) {
+            mostrarEstadisticas();
         }
+    }
+
+    private void mostrarEstadisticas() {
+        JTextArea txt = new JTextArea(manager.getStats().reporte(manager));
+        txt.setEditable(false);
+        txt.setFont(new Font("Monospaced", Font.PLAIN, 14));
+        txt.setBackground(PANEL);
+        txt.setForeground(TEXTO);
+        txt.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JOptionPane.showMessageDialog(this, txt, "Estadísticas", JOptionPane.PLAIN_MESSAGE);
     }
 
     private void actualizarBotones(boolean corriendo, boolean pausado) {

@@ -64,6 +64,11 @@ public class ZoneList {
         return mejor;
     }
 
+    public synchronized void limpiar() {
+        paquetes.limpiar();
+        notifyAll();
+    }
+
     public synchronized int size() {
         return paquetes.size();
     }

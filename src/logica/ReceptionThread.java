@@ -29,6 +29,7 @@ public class ReceptionThread extends Thread {
                 manager.getControl().sleep(1000 + rd.nextInt(1500));
                 Paquete p = generar();
                 manager.getReceptionList().put(p);
+                manager.getStats().registrarGenerado();
                 manager.log(p + " recibido (" + p.getPriority() + ", " + p.getCity() + ")");
             } catch (InterruptedException e) {
                 break;

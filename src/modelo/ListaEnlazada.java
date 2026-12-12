@@ -62,6 +62,12 @@ public class ListaEnlazada<T> {
         return txt;
     }
 
+    public void limpiar() {
+        cabeza = null;
+        cola = null;
+        size = 0;
+    }
+
     public int size() {
         return size;
     }

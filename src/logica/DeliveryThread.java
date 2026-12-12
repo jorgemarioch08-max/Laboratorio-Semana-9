@@ -89,6 +89,7 @@ public class DeliveryThread extends Thread {
                         p.setStatus(PaqueteStatus.DEVUELTO);
                         paquetes.eliminar(i);
                         manager.log(p + " → DEVUELTO");
+                        manager.getStats().registrarDevuelto();
                         manager.getReturnedList().put(p);
                     } else {
                         i++;
@@ -97,6 +98,7 @@ public class DeliveryThread extends Thread {
                     p.setStatus(PaqueteStatus.ENTREGADO);
                     paquetes.eliminar(i);
                     entregados++;
+                    manager.getStats().registrarEntrega(p);
                     manager.log(p + " entregado por " + nombre);
                     manager.getDeliveredList().put(p);
                 }

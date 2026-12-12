@@ -10,6 +10,7 @@ public class LogisticaManager {
 
     private LogListener listener;
     private PauseControl control;
+    private Statistics stats;
     private volatile boolean running;
     private Thread[] hilos;
 
@@ -28,6 +29,7 @@ public class LogisticaManager {
     public LogisticaManager(LogListener listener) {
         this.listener = listener;
         control = new PauseControl();
+        stats = new Statistics();
         receptionList = new ZoneList("Recepción", 10);
         storedList = new ZoneList("Almacén", 20);
         classificationList = new ZoneList("Clasificación", 10);
@@ -85,6 +87,31 @@ public class LogisticaManager {
         log("Simulación detenida");
     }
 
+    public void reiniciar() {
+        if (running) {
+            running = false;
+            control.resume();
+            for (int i = 0; i < hilos.length; i++)
+                hilos[i].interrupt();
+            for (int i = 0; i < hilos.length; i++) {
+                try {
+                    hilos[i].join(1000);
+                } catch (InterruptedException e) {
+                    break;
+                }
+            }
+        }
+        receptionList.limpiar();
+        storedList.limpiar();
+        classificationList.limpiar();
+        packagingList.limpiar();
+        dispatchList.limpiar();
+        deliveredList.limpiar();
+        returnedList.limpiar();
+        stats.reiniciar();
+        iniciar();
+    }
+
     public void log(String mensaje) {
         String hora = new SimpleDateFormat("HH:mm:ss").format(new Date());
         listener.registrar(hora + " | " + mensaje);
@@ -129,5 +156,9 @@ public class LogisticaManager {
 
     public ZoneList getReturnedList() {
         return returnedList;
+    }
+
+    public Statistics getStats() {
+        return stats;
     }
 }
