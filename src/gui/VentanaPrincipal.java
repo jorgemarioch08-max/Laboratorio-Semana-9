@@ -22,14 +22,16 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
     private LogisticaManager manager;
     private JButton btnIniciar, btnPausar, btnReanudar, btnDetener;
     private PanelZona panelRecepcion, panelAlmacen, panelClasificacion, panelEmpaquetado;
-    private PanelExpedicion panelExpedicion;    private JTextArea txtLog;
+    private PanelExpedicion panelExpedicion;
+    private PanelReparto panelReparto;
+    private JTextArea txtLog;
     private Timer timer;
 
     public VentanaPrincipal() {
         manager = new LogisticaManager(this);
 
         setTitle("Sistema de Paquetería");
-        setSize(1300, 900);
+        setSize(1300, 1000);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
@@ -73,13 +75,20 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
         panelFila2.add(panelEmpaquetado, BorderLayout.WEST);
         panelFila2.add(panelExpedicion, BorderLayout.CENTER);
 
-        JPanel panelCentro = new JPanel(new GridLayout(2, 1, 0, 10));
+        panelReparto = new PanelReparto();
+        JPanel panelFila3 = new JPanel(new BorderLayout());
+        panelFila3.setBackground(FONDO);
+        panelFila3.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+        panelFila3.add(panelReparto, BorderLayout.CENTER);
+
+        JPanel panelCentro = new JPanel(new GridLayout(3, 1, 0, 10));
         panelCentro.setBackground(FONDO);
         panelCentro.add(panelZonas);
         panelCentro.add(panelFila2);
+        panelCentro.add(panelFila3);
         add(panelCentro, BorderLayout.CENTER);
 
-        txtLog = new JTextArea(10, 0);
+        txtLog = new JTextArea(8, 0);
         txtLog.setEditable(false);
         txtLog.setFont(new Font("Monospaced", Font.PLAIN, 13));
         txtLog.setBackground(PANEL);
@@ -146,6 +155,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
         panelClasificacion.actualizar(manager.getClassificationList(), clasificando());
         panelEmpaquetado.actualizar(manager.getPackagingList(), empaquetando());
         panelExpedicion.actualizar(manager.getDispatchList());
+        panelReparto.actualizar(manager);
     }
 
     private String clasificando() {

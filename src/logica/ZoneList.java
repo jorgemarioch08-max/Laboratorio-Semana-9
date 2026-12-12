@@ -35,6 +35,35 @@ public class ZoneList {
         return p;
     }
 
+    public synchronized Paquete takeRuta(int ruta, long espera) throws InterruptedException {
+        long limite = System.currentTimeMillis() + espera;
+        int indice = buscarRuta(ruta);
+        while (indice == -1) {
+            if (espera == 0) {
+                wait();
+            } else {
+                long restante = limite - System.currentTimeMillis();
+                if (restante <= 0)
+                    return null;
+                wait(restante);
+            }
+            indice = buscarRuta(ruta);
+        }
+        Paquete p = paquetes.eliminar(indice);
+        notifyAll();
+        return p;
+    }
+
+    private int buscarRuta(int ruta) {
+        int mejor = -1;
+        for (int i = 0; i < paquetes.size(); i++) {
+            Paquete p = paquetes.obtener(i);
+            if (p.getRuta() == ruta && (mejor == -1 || p.getPriority().ordinal() < paquetes.obtener(mejor).getPriority().ordinal()))
+                mejor = i;
+        }
+        return mejor;
+    }
+
     public synchronized int size() {
         return paquetes.size();
     }

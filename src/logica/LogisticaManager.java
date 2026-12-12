@@ -6,6 +6,7 @@ import java.util.Date;
 public class LogisticaManager {
     public static final int CLASIFICADORES = 3;
     public static final int EMPAQUETADORES = 2;
+    public static final int[] CAPACIDADES = {5, 4, 6, 5};
 
     private LogListener listener;
     private PauseControl control;
@@ -20,6 +21,10 @@ public class LogisticaManager {
     private PackagerThread[] empaquetadores;
     private ZoneList dispatchList;
 
+    private DeliveryThread[] repartidores;
+    private ZoneList deliveredList;
+    private ZoneList returnedList;
+
     public LogisticaManager(LogListener listener) {
         this.listener = listener;
         control = new PauseControl();
@@ -28,6 +33,8 @@ public class LogisticaManager {
         classificationList = new ZoneList("Clasificación", 10);
         packagingList = new ZoneList("Empaquetado", 8);
         dispatchList = new ZoneList("Expedición", 15);
+        deliveredList = new ZoneList("Entregados", Integer.MAX_VALUE);
+        returnedList = new ZoneList("Devueltos", Integer.MAX_VALUE);
     }
 
     public void iniciar() {
@@ -40,7 +47,10 @@ public class LogisticaManager {
         empaquetadores = new PackagerThread[EMPAQUETADORES];
         for (int i = 0; i < empaquetadores.length; i++)
             empaquetadores[i] = new PackagerThread(i+1, this);
-        hilos = new Thread[3 + clasificadores.length + empaquetadores.length];
+        repartidores = new DeliveryThread[CAPACIDADES.length];
+        for (int i = 0; i < repartidores.length; i++)
+            repartidores[i] = new DeliveryThread(i+1, CAPACIDADES[i], i+1, this);
+        hilos = new Thread[3 + clasificadores.length + empaquetadores.length + repartidores.length];
         hilos[0] = new ReceptionThread(this);
         hilos[1] = new StorageThread(this);
         hilos[2] = new DispatchThread(this);
@@ -48,6 +58,8 @@ public class LogisticaManager {
             hilos[3 + i] = clasificadores[i];
         for (int i = 0; i < empaquetadores.length; i++)
             hilos[3 + clasificadores.length + i] = empaquetadores[i];
+        for (int i = 0; i < repartidores.length; i++)
+            hilos[3 + clasificadores.length + empaquetadores.length + i] = repartidores[i];
         for (int i = 0; i < hilos.length; i++)
             hilos[i].start();
         log("Simulación iniciada");
@@ -105,5 +117,17 @@ public class LogisticaManager {
     }
     public ZoneList getDispatchList() {
         return dispatchList;
+    }
+
+    public DeliveryThread[] getRepartidores() {
+        return repartidores;
+    }
+
+    public ZoneList getDeliveredList() {
+        return deliveredList;
+    }
+
+    public ZoneList getReturnedList() {
+        return returnedList;
     }
 }

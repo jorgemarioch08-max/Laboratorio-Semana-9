@@ -31,6 +31,10 @@ public class Paquete {
         return true;
     }
 
+    public void registrarIntento() {
+        attempts++;
+    }
+
     //Setters
     public void setRuta(int ruta) {
         this.ruta = ruta;
