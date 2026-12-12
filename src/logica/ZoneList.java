@@ -48,6 +48,16 @@ public class ZoneList {
         return txt;
     }
 
+    public synchronized String listadoRuta(int ruta) {
+        String txt = "";
+        for (int i = 0; i < paquetes.size(); i++) {
+            Paquete p = paquetes.obtener(i);
+            if (p.getRuta() == ruta)
+                txt+=p + " (" + p.getPriority() + ")\n";
+        }
+        return txt;
+    }
+
     //Getters
     public String getNombre() {
         return nombre;

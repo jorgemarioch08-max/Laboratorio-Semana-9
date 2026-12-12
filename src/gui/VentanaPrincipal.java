@@ -3,6 +3,7 @@ package gui;
 import logica.ClassifierThread;
 import logica.LogListener;
 import logica.LogisticaManager;
+import logica.PackagerThread;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -20,15 +21,15 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
 
     private LogisticaManager manager;
     private JButton btnIniciar, btnPausar, btnReanudar, btnDetener;
-    private PanelZona panelRecepcion, panelAlmacen, panelClasificacion;
-    private JTextArea txtLog;
+    private PanelZona panelRecepcion, panelAlmacen, panelClasificacion, panelEmpaquetado;
+    private PanelExpedicion panelExpedicion;    private JTextArea txtLog;
     private Timer timer;
 
     public VentanaPrincipal() {
         manager = new LogisticaManager(this);
 
         setTitle("Sistema de Paquetería");
-        setSize(1200, 800);
+        setSize(1300, 900);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
@@ -63,7 +64,20 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
         panelZonas.add(panelRecepcion);
         panelZonas.add(panelAlmacen);
         panelZonas.add(panelClasificacion);
-        add(panelZonas, BorderLayout.CENTER);
+        panelEmpaquetado = new PanelZona("EMPAQUETADO");
+        panelEmpaquetado.setPreferredSize(new Dimension(400, 0));
+        panelExpedicion = new PanelExpedicion();
+        JPanel panelFila2 = new JPanel(new BorderLayout(10, 0));
+        panelFila2.setBackground(FONDO);
+        panelFila2.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+        panelFila2.add(panelEmpaquetado, BorderLayout.WEST);
+        panelFila2.add(panelExpedicion, BorderLayout.CENTER);
+
+        JPanel panelCentro = new JPanel(new GridLayout(2, 1, 0, 10));
+        panelCentro.setBackground(FONDO);
+        panelCentro.add(panelZonas);
+        panelCentro.add(panelFila2);
+        add(panelCentro, BorderLayout.CENTER);
 
         txtLog = new JTextArea(10, 0);
         txtLog.setEditable(false);
@@ -130,6 +144,8 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
         panelRecepcion.actualizar(manager.getReceptionList());
         panelAlmacen.actualizar(manager.getStoredList());
         panelClasificacion.actualizar(manager.getClassificationList(), clasificando());
+        panelEmpaquetado.actualizar(manager.getPackagingList(), empaquetando());
+        panelExpedicion.actualizar(manager.getDispatchList());
     }
 
     private String clasificando() {
@@ -140,6 +156,18 @@ public class VentanaPrincipal extends JFrame implements ActionListener, LogListe
             if (clasificadores != null && clasificadores[i].getActual() != null)
                 actual = clasificadores[i].getActual().toString();
             txt+="Clasificador " + (i+1) + " → " + actual + "\n";
+        }
+        return txt;
+    }
+
+    private String empaquetando() {
+        String txt = "";
+        PackagerThread[] empaquetadores = manager.getEmpaquetadores();
+        for (int i = 0; i < LogisticaManager.EMPAQUETADORES; i++) {
+            String actual = "libre";
+            if (empaquetadores != null && empaquetadores[i].getCurrent() != null)
+                actual = empaquetadores[i].getCurrent() + " (" + empaquetadores[i].getCurrent().getWeight() + " kg)";
+            txt+="Empaquetador " + (i+1) + " → " + actual + "\n";
         }
         return txt;
     }
